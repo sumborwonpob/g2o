@@ -1,3 +1,19 @@
+# Edited version
+Based on branch 20241228_git in the main repo.
+## What changes?
+* Nothing in the core part.
+* Build compatibility with ROS 2 Humble
+## Clone and build
+```
+cd ros2_ws/src
+git clone git@github.com:sumborwonpob/g2o.git -b ros_g2o ros_g2o/
+cd ros2_ws/
+colcon build --pacakges-selected ros_g2o
+```
+
+
+# Original README.md
+
 # g2o - General Graph Optimization
 
 Linux/Mac: [![CI](https://github.com/RainerKuemmerle/g2o/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/RainerKuemmerle/g2o/actions/workflows/ci.yml)

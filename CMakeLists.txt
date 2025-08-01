@@ -1,9 +1,15 @@
-cmake_minimum_required(VERSION 3.14)
+# cmake_minimum_required(VERSION 3.14)
 
-set(CMAKE_LEGACY_CYGWIN_WIN32 0)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum OS X deployment target")
+# set(CMAKE_LEGACY_CYGWIN_WIN32 0)
+# set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum OS X deployment target")
 
-project(g2o)
+# project(g2o)
+
+cmake_minimum_required(VERSION 3.5)
+project(ros_g2o)
+
+find_package(Eigen3 REQUIRED)
+find_package(ament_cmake REQUIRED)
 
 include(CPack)
 include(GNUInstallDirs)
@@ -50,6 +56,7 @@ if(APPLE)
 endif(APPLE)
 
 # Set the output directory for the build executables and libraries
+set(g2o_BINARY_DIR "${CMAKE_BINARY_DIR}" CACHE PATH "g2o build dir" FORCE)
 set(g2o_RUNTIME_OUTPUT_DIRECTORY ${g2o_BINARY_DIR}/bin CACHE PATH "Target for the binaries")
 if(WIN32)
   set(g2o_LIBRARY_OUTPUT_DIRECTORY ${g2o_BINARY_DIR}/bin CACHE PATH "Target for the libraries")
@@ -64,12 +71,13 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${g2o_RUNTIME_OUTPUT_DIRECTORY})
 set(RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
 set(LIBRARY_DESTINATION ${CMAKE_INSTALL_LIBDIR})
 set(ARCHIVE_DESTINATION ${CMAKE_INSTALL_LIBDIR})
-set(INCLUDES_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-set(INCLUDES_INSTALL_DIR ${INCLUDES_DESTINATION}/g2o)
+#set(INCLUDES_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}) # & ROS EDIT
+set(INCLUDES_DESTINATION include)  # & ROS EDIT
+set(INCLUDES_INSTALL_DIR ${INCLUDES_DESTINATION}/${PROJECT_NAME})
 
 # Set search directory for looking for our custom CMake scripts to
 # look for SuiteSparse, QGLViewer, and Eigen3.
-list(APPEND CMAKE_MODULE_PATH ${g2o_SOURCE_DIR}/cmake_modules)
+list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake_modules)
 
 # Detect OS and define macros appropriately
 if(WIN32)
@@ -129,7 +137,7 @@ endif()
 # For building the CSparse based solvers. Note this depends on an LGPL library.
 option(G2O_USE_CSPARSE "Build g2o with CSParse support" ON)
 find_package(CSparse)
-if (${G2O_USE_CSPARSE} AND ${CSPARSE_FOUND} AND ${G2O_USE_LGPL_LIBS})
+if (G2O_USE_CSPARSE AND CSPARSE_FOUND AND G2O_USE_LGPL_LIBS)
   message(STATUS "Enable support for CSparse")
 else()
   message(STATUS "Disable support for CSparse")
@@ -499,9 +507,12 @@ set(G2O_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 set(G2O_VERSION_CONFIG "${G2O_GENERATED_DIR}/${PROJECT_NAME}ConfigVersion.cmake")
 set(G2O_PROJECT_CONFIG "${G2O_GENERATED_DIR}/${PROJECT_NAME}Config.cmake")
 set(G2O_TARGETS_EXPORT_NAME "${PROJECT_NAME}Targets")
-set(G2O_CONFIG_INSTALL_DIR "lib/cmake/${PROJECT_NAME}")
+set(G2O_CONFIG_INSTALL_DIR "lib/cmake/${PROJECT_NAME}") # ROS Edit
+
 set(G2O_NAMESPACE "${PROJECT_NAME}::")
 set(G2O_SRC_DIR "${PROJECT_SOURCE_DIR}")
+
+include_directories(${PROJECT_SOURCE_DIR})
 
 include(CMakePackageConfigHelpers)
 WRITE_BASIC_PACKAGE_VERSION_FILE(
@@ -511,7 +522,7 @@ WRITE_BASIC_PACKAGE_VERSION_FILE(
 configure_file(config.h.in "${PROJECT_BINARY_DIR}/g2o/config.h")
 install(FILES ${PROJECT_BINARY_DIR}/g2o/config.h DESTINATION ${INCLUDES_DESTINATION}/g2o)
 
-configure_file("${g2o_SOURCE_DIR}/cmake_modules/Config.cmake.in" "${G2O_PROJECT_CONFIG}" @ONLY)
+configure_file("${PROJECT_SOURCE_DIR}/cmake_modules/Config.cmake.in" "${G2O_PROJECT_CONFIG}" @ONLY)
 
 install(
     FILES "${G2O_PROJECT_CONFIG}" "${G2O_VERSION_CONFIG}"
